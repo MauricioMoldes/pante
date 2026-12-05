@@ -38,7 +38,7 @@ And back per genome:
 | | 2019 | now |
 |---|---|---|
 | Nextflow | DSL1 (removed after 22.10) | DSL2, Nextflow ≥ 24.10 (tested on 25.10.2) |
-| Containers | 23 per-tool images, Debian stretch/buster | one image `FROM dfam/tetools:2.01` + a conda env |
+| Containers | 23 per-tool images, Debian stretch/buster | one image `FROM dfam/tetools:2.01` + a conda env; MITE-Finder and EAHelitron at their latest upstream commits; gffpal pinned (newer versions break the GFF scripts) |
 | RepeatMasker / RepeatModeler | 4.0.9 / 1.0.11, patched `RM_LIB` | 4.2.6 / 2.0.9, Dfam 4.0 via FamDB 3.0, unpatched |
 | Databases | downloaded at run time | prepared beforehand (`scripts/prepare_databases.sh`), cluster stays offline |
 | Pfam | `pfam.xfam.org` full alignments (site retired) | InterPro seed alignments, or full from `Pfam-A.full.gz` |

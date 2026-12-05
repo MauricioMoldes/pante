@@ -6,7 +6,9 @@
 # Added here:
 #   micromamba env (/opt/pante-env): Infernal, tRNAscan-SE, MMseqs2, vsearch,
 #     bedtools, Python 3.12 + Biopython/intervaltree/gffpal, R + DECIPHER
-#   MITE-Finder II and EAHelitron, built from the commits the original used
+#   MITE-Finder II and EAHelitron (latest upstream commits, Sep 2024 / Feb 2024)
+#   gffpal stays at 4544248: newer gffpal changed its API and breaks PanTE's
+#   bin/*2gff.py scripts
 #
 # Only selected env binaries are put on PATH (via /opt/pante/bin), so the
 # env's perl never shadows the system perl that RepeatMasker relies on.
@@ -17,8 +19,8 @@ ARG TETOOLS_TAG=2.01
 FROM dfam/tetools:${TETOOLS_TAG}
 
 ARG TETOOLS_TAG
-ARG MITEFINDER_COMMIT=833754b
-ARG EAHELITRON_COMMIT=769ae07
+ARG MITEFINDER_COMMIT=868e05e
+ARG EAHELITRON_COMMIT=b3eb7ae
 ARG GFFPAL_COMMIT=4544248
 ARG MICROMAMBA_URL=https://micro.mamba.pm/api/micromamba/linux-64/latest
 
@@ -67,22 +69,24 @@ RUN mkdir -p /opt/pante/bin \
       > /opt/pante/bin/tRNAscan-SE \
  && chmod 755 /opt/pante/bin/tRNAscan-SE
 
-# MITE-Finder II
+# MITE-Finder II (its Makefile moves the binary into bin/; drop the bundled prebuilt ones)
 RUN git clone https://github.com/screamer/miteFinder.git /tmp/mitefinder \
  && cd /tmp/mitefinder \
  && git checkout "${MITEFINDER_COMMIT}" \
+ && rm -f bin/miteFinder* \
  && make \
  && mkdir -p /opt/mitefinder/bin \
- && mv miteFinder /opt/mitefinder/bin/ \
+ && mv bin/miteFinder /opt/mitefinder/bin/ \
  && mv profile /opt/mitefinder/ \
  && rm -rf /tmp/mitefinder
 
-# EAHelitron
+# EAHelitron (line 1 starts with a UTF-8 BOM, so replace the whole shebang line)
 RUN git clone https://github.com/dontkme/EAHelitron.git /opt/eahelitron \
  && cd /opt/eahelitron \
  && git checkout "${EAHELITRON_COMMIT}" \
  && rm -rf .git \
- && sed -i '1s@^#!.*@#!/usr/bin/perl@' EAHelitron \
+ && sed -i '1d' EAHelitron \
+ && sed -i '1i #!/usr/bin/perl' EAHelitron \
  && chmod 755 EAHelitron
 
 ENV PATH=/opt/pante/bin:/opt/mitefinder/bin:/opt/eahelitron:/opt/genometools/bin:${PATH} \
