@@ -8,7 +8,6 @@ import re
 from collections import defaultdict
 
 from Bio import SeqIO
-from Bio.Alphabet import NucleotideAlphabet
 
 from intervaltree import Interval, IntervalTree
 
@@ -29,9 +28,9 @@ def cli(prog, args):
 
     parser.add_argument(
         "infiles",
-        type=argparse.FileType('r'),
         nargs="+",
-        help="Input fasta files.",
+        help=("Input fasta files, or directories containing them "
+              "(avoids 'argument list too long' with many clusters)."),
     )
 
     parser.add_argument(
@@ -132,6 +131,16 @@ class Table(object):
             )
 
         return
+
+
+def expand_paths(paths):
+    """ Yield files; directories are expanded to their (sorted) contents. """
+    for path in paths:
+        if os.path.isdir(path):
+            for name in sorted(os.listdir(path)):
+                yield os.path.join(path, name)
+        else:
+            yield path
 
 
 def parse_id_as_interval(id_string, regex):
@@ -303,13 +312,9 @@ def main():
     os.mkdir(args.outsel)
     os.mkdir(args.outexcl)
 
-    for infile in args.infiles:
+    for infile in expand_paths(args.infiles):
 
-        seqs = SeqIO.to_dict(SeqIO.parse(
-            infile,
-            format="fasta",
-            alphabet=NucleotideAlphabet()
-        ))
+        seqs = SeqIO.to_dict(SeqIO.parse(infile, format="fasta"))
 
         cluster_nums = set()
         for id_ in seqs.keys():
@@ -385,7 +390,7 @@ def main():
         else:
             outdir = args.outexcl
 
-        outpath = os.path.join(outdir, os.path.split(infile.name)[-1])
+        outpath = os.path.join(outdir, os.path.basename(infile))
         SeqIO.write(out_seqs, outpath, format="fasta")
 
     return

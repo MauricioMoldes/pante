@@ -1,0 +1,26 @@
+# PanTE pilot on HPRC haplotypes, NGC SLURM nodes.
+# Paths assume the bundle is unpacked at /ngc/projects2/gm/people/mauqua/pante_bundle
+#
+# Pilot: point `genomes` at a folder with 2-3 haplotype fastas (symlinks are
+# fine), e.g. one small, one typical, one large assembly. For the full run copy
+# this file to params_hprc.yaml and point `genomes` at all 355.
+
+genomes: /ngc/projects2/gm/people/mauqua/pante_bundle/pilot_genomes/*.fasta
+outdir: /ngc/projects2/gm/people/mauqua/pante_bundle/results_pilot
+
+pante_container: /ngc/projects2/gm/people/mauqua/pante_bundle/pante_0.2.0.sif
+
+rfam_cm: /ngc/projects2/gm/people/mauqua/pante_bundle/databases/rfam/Rfam.cm
+rfam_clanin: /ngc/projects2/gm/people/mauqua/pante_bundle/databases/rfam/Rfam.clanin
+rfam2go: /ngc/projects2/gm/people/mauqua/pante_bundle/databases/rfam/rfam2go
+pfam: /ngc/projects2/gm/people/mauqua/pante_bundle/databases/pfam/PF*.stk
+# gypsydb: /ngc/projects2/gm/people/mauqua/pante_bundle/databases/gydb/*.sto
+
+# Curated Dfam 4.0 Homo sapiens library (second RepeatMasker pass)
+rm_species_lib: /ngc/projects2/gm/people/mauqua/pante_bundle/databases/dfam40_homo_sapiens_curated.fa
+
+# Reuse RepeatModeler2 results from the HPRC2 tetools batch where they exist.
+# Files must be named <genome name>-families.stk (genome name = fasta basename).
+# repeatmodeler_stk: /ngc/projects2/gm/people/mauqua/tetools/output/hprc2/*/*-families.stk
+
+slurm_account: gm_kb

@@ -6,8 +6,6 @@ import os
 
 from Bio import AlignIO
 
-from Bio.Alphabet import Gapped, SingleLetterAlphabet
-
 
 def cli(prog, args):
     parser = argparse.ArgumentParser(
@@ -19,9 +17,8 @@ def cli(prog, args):
 
     parser.add_argument(
         "infiles",
-        type=argparse.FileType('r'),
         nargs="+",
-        help="Input fasta files.",
+        help="Input fasta MSA files, or directories containing them.",
     )
 
     parser.add_argument(
@@ -34,19 +31,25 @@ def cli(prog, args):
     return parser.parse_args(args)
 
 
+def expand_paths(paths):
+    """ Yield files; directories are expanded to their (sorted) contents. """
+    for path in paths:
+        if os.path.isdir(path):
+            for name in sorted(os.listdir(path)):
+                yield os.path.join(path, name)
+        else:
+            yield path
+
+
 def main():
     args = cli(sys.argv[0], sys.argv[1:])
 
-    for infile in args.infiles:
-        alignments = AlignIO.read(
-            infile,
-            format="fasta",
-            alphabet=Gapped(SingleLetterAlphabet(), "-")
-        )
+    for infile in expand_paths(args.infiles):
+        alignments = AlignIO.read(infile, format="fasta")
 
-        id_ = os.path.split(os.path.splitext(infile.name)[0])[-1]
+        id_ = os.path.split(os.path.splitext(infile)[0])[-1]
 
-        fmt = alignments.format("stockholm").split("\n", maxsplit=1)
+        fmt = format(alignments, "stockholm").split("\n", maxsplit=1)
         args.outfile.write(fmt[0])
         args.outfile.write(f"\n#=GF ID {id_}\n")
         args.outfile.write(fmt[1])

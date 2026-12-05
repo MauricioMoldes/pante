@@ -16,3 +16,8 @@ results
 downloads
 .nextflow
 run
+test_results
+pipeline_info
+.nextflow.log*
+containers/singularity/*.sif
+containers/singularity/*.tar
