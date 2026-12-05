@@ -15,6 +15,11 @@ check() {  # name, command...
   fi
 }
 
+# A small random genome, so tools that only print usage on --help are really run
+T=$(mktemp -d)
+printf '>s1\n' > "$T/t.fa"
+awk 'BEGIN { srand(1); for (i = 0; i < 2000; i++) { printf "%s", substr("ACGT", int(rand() * 4) + 1, 1); if (i % 60 == 59) print "" } print "" }' >> "$T/t.fa"
+
 echo "== PanTE container tools =="
 check RepeatMasker      RepeatMasker -v
 check RepeatModeler     sh -c 'RepeatModeler -version 2>&1 || RepeatModeler 2>&1 | head -3'
@@ -31,10 +36,12 @@ check bedtools          bedtools --version
 check python            python3 -c 'import Bio, intervaltree, gffpal; print("biopython", Bio.__version__)'
 check gffpal            gffpal --help
 check R-DECIPHER        Rscript -e 'suppressMessages(library(DECIPHER)); library(optparse); cat("DECIPHER", as.character(packageVersion("DECIPHER")), "\n")'
-check miteFinder        sh -c 'test -x "$(command -v miteFinder)" && test -s "${MITEFINDER_PROFILE}" && echo miteFinder ok'
-check EAHelitron        sh -c 'EAHelitron 2>&1 | head -5; command -v EAHelitron'
+check miteFinder        sh -c "cd '$T' && miteFinder -input t.fa -output mite.fa -pattern_scoring \"\$MITEFINDER_PROFILE\" -threshold 0.5 > /dev/null && echo 'ran on test genome'"
+check EAHelitron        sh -c "cd '$T' && EAHelitron -o eah t.fa > /dev/null && test -e eah.5.fa && echo 'ran on test genome'"
 check gawk              gawk --version
 check perl-system       sh -c 'perl -e "use Text::Soundex; use JSON; print qq(perl \$^V\n)"'
+
+rm -rf "$T"
 
 if [ "$fail" -ne 0 ]; then
   echo "== smoke test FAILED =="
