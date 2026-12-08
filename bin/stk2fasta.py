@@ -34,12 +34,35 @@ def cli(prog, args):
     return parser.parse_args(args)
 
 
+# RepeatModeler 2.x names members "seqid:start-end_+" / "_-". Downstream
+# scripts (exclude_contained_subseqs.py, filter_clusters.py) expect the
+# RepeatModeler 1.x form "seqid:start-end", with the reverse strand written
+# as start > end, so 2.x names are converted to that.
+STRANDED_LOC = re.compile(r"^(?P<seqid>.+):(?P<start>[0-9]+)-(?P<end>[0-9]+)_(?P<strand>[+-])$")
+
+
+def normalise_id(id_):
+    match = STRANDED_LOC.match(id_)
+    if match is None:
+        return id_
+
+    start = int(match.group("start"))
+    end = int(match.group("end"))
+    lo, hi = min(start, end), max(start, end)
+
+    if match.group("strand") == "-":
+        return "{}:{}-{}".format(match.group("seqid"), hi, lo)
+    else:
+        return "{}:{}-{}".format(match.group("seqid"), lo, hi)
+
+
 def line_to_seq(line, regex):
     sline = regex.split(line.strip(), maxsplit=1)
+    id_ = normalise_id(sline[0])
     seq = SeqRecord(
-        id=sline[0],
-        name=sline[0],
-        description=sline[0],
+        id=id_,
+        name=id_,
+        description=id_,
         seq=Seq(sline[1].replace("-", "").replace(".", "")),
     )
 

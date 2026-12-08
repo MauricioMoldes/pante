@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import re
 import sys
 import argparse
 
@@ -83,7 +84,7 @@ def parse_block(handle, source, type_):
         if id_ in seen:
             continue
         else:
-            seen.add(id)
+            seen.add(id_)
 
         seqid, start, end, strand = id_to_loc(id_)
 
@@ -114,16 +115,34 @@ def parse_block(handle, source, type_):
     return out
 
 
-def id_to_loc(string):
-    seqid, loc = string.split(":", maxsplit=1)
-    start_tmp, end_tmp = loc.split("-", maxsplit=1)
-    start = int(start_tmp)
-    end = int(end_tmp)
+# RepeatModeler seed-alignment member names:
+#   RepeatModeler 1.x : "seqid:start-end", reverse strand as start > end
+#   RepeatModeler 2.x : "seqid:start-end_+" / "seqid:start-end_-"
+# The seqid may itself contain ':', so the location is matched at the end.
+LOC_REGEX = re.compile(r"^(?P<seqid>.+):(?P<start>[0-9]+)-(?P<end>[0-9]+)(?:_(?P<strand>[+-]))?$")
 
-    if start <= end:
-        return seqid, start - 1, end, Strand.PLUS
+
+def id_to_loc(string):
+    match = LOC_REGEX.match(string)
+    if match is None:
+        raise ValueError(
+            "Cannot parse RepeatModeler sequence name: {!r}".format(string)
+        )
+
+    seqid = match.group("seqid")
+    start = int(match.group("start"))
+    end = int(match.group("end"))
+    lo, hi = min(start, end), max(start, end)
+
+    if match.group("strand") is not None:
+        is_minus = match.group("strand") == "-"
     else:
-        return seqid, end - 1, start, Strand.MINUS
+        is_minus = start > end
+
+    if is_minus:
+        return seqid, lo - 1, hi, Strand.MINUS
+    else:
+        return seqid, lo - 1, hi, Strand.PLUS
 
 
 def main():
