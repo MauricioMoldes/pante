@@ -118,7 +118,9 @@ process MMSEQS_GENOME {
     """
     mkdir genome tmp
 
-    mmseqs createdb "${fasta}" genome/db --dont-split-seq-by-len
+    # Current MMseqs2 no longer splits long sequences (the old
+    # --dont-split-seq-by-len option was removed), so contigs stay whole.
+    mmseqs createdb "${fasta}" genome/db
 
     # Needed for profile-vs-genome (translated) searches to work.
     mmseqs createindex genome/db tmp --threads "${task.cpus}" --search-type 2
