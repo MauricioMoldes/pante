@@ -38,7 +38,7 @@ fetch() {
     return 0
   fi
   echo "  get  $1"
-  curl -fL --retry 3 --retry-delay 5 -C - -o "$2.part" "$1" && mv "$2.part" "$2"
+  curl -fL --retry 5 --retry-delay 10 --retry-connrefused --retry-all-errors -C - -o "$2.part" "$1" && mv "$2.part" "$2"
 }
 
 
@@ -60,7 +60,7 @@ if [ "${PFAM_ALN}" = "seed" ]; then
     [ -n "${id}" ] || continue
     dest="${OUT}/pfam/${id}.stk"
     [ -s "${dest}" ] && continue
-    if curl -fsL --retry 3 -o "${dest}.part" "${INTERPRO_URL}/${id}/?annotation=alignment:seed&download" \
+    if curl -fsL --retry 5 --retry-delay 10 --retry-connrefused --retry-all-errors -o "${dest}.part" "${INTERPRO_URL}/${id}/?annotation=alignment:seed&download" \
        && [ -s "${dest}.part" ]; then
       # The API returns gzipped Stockholm; accept plain text too
       if gzip -t "${dest}.part" 2>/dev/null; then
