@@ -27,7 +27,9 @@ IDS="${HERE}/../data/pfam_ids.txt"
 RFAM_URL=https://ftp.ebi.ac.uk/pub/databases/Rfam/CURRENT
 INTERPRO_URL=https://www.ebi.ac.uk/interpro/wwwapi/entry/pfam
 PFAM_FULL_URL=https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.full.gz
-GYDB_URL=http://gydb.org/gydbModules/collection/collection/db/GyDB_collection.zip
+# GyDB moved the zip from /gydbModules/collection/... (404 by Dec 2026). Layout is
+# unchanged: GyDB_collection/alignments/*.sto (131 Stockholm files, no #=GF AC lines)
+GYDB_URL=https://gydb.org/extensions/Collection/collection/db/GyDB_collection.zip
 
 mkdir -p "${OUT}/rfam" "${OUT}/pfam" "${OUT}/gydb"
 
